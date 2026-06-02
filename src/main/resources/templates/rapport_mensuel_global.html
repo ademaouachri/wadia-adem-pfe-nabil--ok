@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Rapport Mensuel Global - S001</title>
+    <style>
+        @page { size: A4 landscape; margin: 10mm; }
+        body { font-family: Arial, sans-serif; font-size: 10px; color: #333; line-height: 1.4; margin: 0; padding: 0; }
+        .header { text-align: left; border-bottom: 3px solid #2980b9; padding-bottom: 10px; margin-bottom: 15px; }
+        .header h2 { color: #2c3e50; margin: 0; font-size: 18px; text-transform: uppercase; }
+        .header .report-title { color: #2980b9; font-weight: bold; font-size: 12px; }
+        .stats-table { width: 100%; margin-bottom: 15px; border-spacing: 5px; border-collapse: separate; }
+        .stat-card-td { width: 25%; background: #fff; padding: 8px; border: 1px solid #eee; border-bottom: 3px solid #2ecc71; vertical-align: top; }
+        .stat-card-td h3 { margin: 3px 0; color: #2c3e50; font-size: 12px; }
+        .stat-card-td p { margin: 0; font-size: 8px; color: #7f8c8d; text-transform: uppercase; font-weight: bold; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .data-table th { background: #2c3e50; color: white; padding: 8px; text-align: left; text-transform: uppercase; font-size: 8px; }
+        .data-table td { border: 1px solid #dee2e6; padding: 6px; font-size: 9px; }
+        .data-table tr:nth-child(even) { background-color: #f9f9f9; }
+        .total-row { background-color: #eaeded !important; font-weight: bold; color: #2c3e50; }
+        .ranking-wrapper-table { width: 100%; border-collapse: collapse; }
+        .ranking-td { width: 33.33%; vertical-align: top; padding: 0 4px; }
+        .ranking-table { width: 100%; border-collapse: collapse; }
+        .ranking-table th { background: #34495e; color: white; padding: 5px; font-size: 8px; text-align: center; }
+        .ranking-table td { border: 1px solid #eee; padding: 5px; font-size: 8px; text-align: center; }
+        .stats-section-title { font-size: 11px; font-weight: bold; color: #2c3e50; text-transform: uppercase; margin-bottom: 5px; text-align: left; border-left: 3px solid #2980b9; padding-left: 5px; }
+        .footer { position: fixed; bottom: 0; width: 100%; font-size: 8px; text-align: center; color: #95a5a6; border-top: 1px solid #eee; padding-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>GTI - Groupe Attijariwafa Bank</h2>
+    <span class="report-title">Rapport Mensuel Performance Recouvrement (Global)</span>
+    <div style="float: right; margin-top: -25px; text-align: right; font-size: 9px; color: #7f8c8d;">
+        Structure: <b>S001</b> | Généré le: <span th:text="${dateGeneration}"></span>
+    </div>
+</div>
+
+<div class="stats-section-title">Indicateurs de Performance Globaux (Ce Mois)</div>
+<table class="stats-table">
+    <tr>
+        <td class="stat-card-td" style="border-bottom-color: #34495e;">
+            <p>Total Clients Globaux</p>
+            <h3 th:text="${totalClientsGlobal}">0</h3>
+        </td>
+        <td class="stat-card-td" style="border-bottom-color: #27ae60;">
+            <p>Total Recouvré Global</p>
+            <h3 th:text="${#numbers.formatDecimal(totalPaidGlobal ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')} + ' TND'">0.000</h3>
+        </td>
+        <td class="stat-card-td" style="border-bottom-color: #c0392b;">
+            <p>Total Reste à Recouvrer</p>
+            <h3 th:text="${#numbers.formatDecimal(totalRemainingGlobal ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')} + ' TND'">0.000</h3>
+        </td>
+        <td class="stat-card-td" style="border-bottom-color: #2980b9;">
+            <p>Taux de Réussite Global</p>
+            <h3 th:text="${globalPaymentPercentage} + ' %'">0%</h3>
+        </td>
+    </tr>
+</table>
+
+<div class="stats-section-title">Situation Détaillée par Recouvreur</div>
+<table class="data-table">
+    <thead>
+    <tr>
+        <th>Recouvreur</th>
+        <th>Clients</th>
+        <th>Montant Payé (TND)</th>
+        <th>Reste à Payé (TND)</th>
+        <th>% Taux</th>
+        <th>Engagement Global</th>
+        <th>Montant Autorisé</th>
+        <th>Montant Dépassement</th> </tr>
+    </thead>
+    <tbody>
+    <tr th:each="row : ${rows}">
+        <td style="font-weight: bold; color: #2c3e50;" th:text="${row.recouvreurName}"></td>
+        <td th:text="${row.totalClients}"></td>
+        <td style="font-weight: bold; color: #27ae60;" th:text="${#numbers.formatDecimal(row.totalPaid ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+        <td style="font-weight: bold; color: #c0392b;" th:text="${#numbers.formatDecimal(row.totalRemaining ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+        <td style="font-weight: bold;" th:text="${row.paymentPercentage} + ' %'"></td>
+        <td th:text="${#numbers.formatDecimal(row.engagementGlobal ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+        <td th:text="${#numbers.formatDecimal(row.montantAutorise ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+        <td th:text="${#numbers.formatDecimal(row.montantDepassement ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+    </tr>
+    <tr class="total-row">
+        <td>TOTAL GLOBAL (S001)</td>
+        <td th:text="${totalClientsGlobal}"></td>
+        <td th:text="${#numbers.formatDecimal(totalPaidGlobal ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+        <td th:text="${#numbers.formatDecimal(totalRemainingGlobal ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+        <td th:text="${globalPaymentPercentage} + ' %'"></td>
+        <td th:text="${#numbers.formatDecimal(totalEngagementGlobal ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+        <td th:text="${#numbers.formatDecimal(totalMontantAutorise ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+        <td th:text="${#numbers.formatDecimal(totalMontantDepassement ?: 0, 1, 'DEFAULT', 3, 'DEFAULT')}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="stats-section-title" style="margin-top: 20px;">Palmarès &amp; Performances (Top Rankings)</div>
+<table class="ranking-wrapper-table" style="margin-top: 5px;">
+    <tr>
+        <td class="ranking-td"><table class="ranking-table"><thead><tr><th>Top Recouvreurs</th></tr></thead><tbody><tr th:each="r : ${topRecouvreurs}"><td th:text="${r.name} + ' (' + ${#numbers.formatDecimal(r.totalPaid, 1, 'DEFAULT', 0, 'DEFAULT')} + ')'"></td></tr></tbody></table></td>
+        <td class="ranking-td"><table class="ranking-table"><thead><tr><th>Top Agences</th></tr></thead><tbody><tr th:each="a : ${topAgencies}"><td th:text="${a.name} + ' (' + ${#numbers.formatDecimal(a.totalPaid, 1, 'DEFAULT', 0, 'DEFAULT')} + ')'"></td></tr></tbody></table></td>
+        <td class="ranking-td"><table class="ranking-table"><thead><tr><th>Top Activités</th></tr></thead><tbody><tr th:each="ac : ${topActivities}"><td th:text="${ac.name} + ' (' + ${#numbers.formatDecimal(ac.totalPaid, 1, 'DEFAULT', 0, 'DEFAULT')} + ')'"></td></tr></tbody></table></td>
+    </tr>
+</table>
+<table class="ranking-wrapper-table" style="margin-top: 12px;">
+    <tr>
+        <td class="ranking-td"><table class="ranking-table"><thead><tr><th>Top Marchés</th></tr></thead><tbody><tr th:each="m : ${topMarches}"><td th:text="${m.name} + ' (' + ${#numbers.formatDecimal(m.totalPaid, 1, 'DEFAULT', 0, 'DEFAULT')} + ')'"></td></tr></tbody></table></td>
+        <td class="ranking-td"><table class="ranking-table"><thead><tr><th>Top Segments</th></tr></thead><tbody><tr th:each="s : ${topSegments}"><td th:text="${s.name} + ' (' + ${#numbers.formatDecimal(s.totalPaid, 1, 'DEFAULT', 0, 'DEFAULT')} + ')'"></td></tr></tbody></table></td>
+        <td class="ranking-td"><table class="ranking-table"><thead><tr><th>Top Centres d'Affaires</th></tr></thead><tbody><tr th:each="ca : ${topBusinessCenters}"><td th:text="${ca.name} + ' (' + ${#numbers.formatDecimal(ca.totalPaid, 1, 'DEFAULT', 0, 'DEFAULT')} + ')'"></td></tr></tbody></table></td>
+    </tr>
+</table>
+
+<div class="footer">Document Confidentiel - Attijariwafa Bank - Rapport Mensuel de Performance Émis par la Structure S001</div>
+</body>
+</html>
